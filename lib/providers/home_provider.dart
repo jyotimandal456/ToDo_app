@@ -13,9 +13,10 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:untitled/screens/loginScreen.dart';
 import 'package:untitled/screens/mainscreen.dart';
 
+import '../services/dio_introcepter.dart';
+
 class HomeProvider extends ChangeNotifier {
-  final Dio dio = Dio();
-  final FlutterSecureStorage storage = const FlutterSecureStorage();
+  final AuthService _authService = AuthService();
   List<dynamic> _data = [];
   List<dynamic> get data => _data;
   // String? _userId;
@@ -23,11 +24,11 @@ class HomeProvider extends ChangeNotifier {
   // String? _token;
   // String? get token=>_token;
   String? _accessToken;
-  String? get acessToken =>_accessToken;
+  String? get acessToken => _accessToken;
   String? _refreshToken;
-  String? get refreshToken =>_refreshToken;
-  Map<String,dynamic> _dataa={};
-  Map<String,dynamic> get dataa=>_dataa;
+  String? get refreshToken => _refreshToken;
+  Map<String, dynamic> _dataa = {};
+  Map<String, dynamic> get dataa => _dataa;
   TextEditingController _controller = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -55,10 +56,10 @@ class HomeProvider extends ChangeNotifier {
   String? get startTime => _startTime;
   String? get endTime => _endTime;
 
-  TextEditingController _startTimecontroller= TextEditingController();
-  TextEditingController  get startTimecontroller => _startTimecontroller;
+  TextEditingController _startTimecontroller = TextEditingController();
+  TextEditingController get startTimecontroller => _startTimecontroller;
 
-  TextEditingController _endTimecontroller=TextEditingController();
+  TextEditingController _endTimecontroller = TextEditingController();
   TextEditingController get endTimecontroller => _endTimecontroller;
 
   static final HomeProvider _instance = HomeProvider();
@@ -67,35 +68,22 @@ class HomeProvider extends ChangeNotifier {
   Future<bool> login(
       String username,
       String password,
-      BuildContext context,
       ) async {
-    try {
-      Response response = await dio.post(
-        "https://dummyjson.com/auth/login",
-        data: {
-          "username": username,
-          "password": password,
-        },
-      );
+    final response = await _authService.login(
+      username,
+      password,
+    );
 
-      _accessToken = response.data["accessToken"];
-      _refreshToken = response.data["refreshToken"];
-      await storage.write(
-        key: "accessToken",
-        value: _accessToken,
-      );
-      await storage.write(
-        key: "refreshToken",
-        value: _refreshToken,
-      );
-
-      notifyListeners();
-
-      return true;
-    } on DioException catch (e) {
-      print(e.response?.data);
+    if (response == null) {
       return false;
     }
+
+    _accessToken = response["accessToken"];
+    _refreshToken = response["refreshToken"];
+
+    notifyListeners();
+
+    return true;
   }
   // void login(String username,String password,context) async{
   //   http.Response response =await http.post(Uri.parse("https://dummyjson.com/auth/login"),
@@ -157,100 +145,45 @@ class HomeProvider extends ChangeNotifier {
   // }
 
   Future<void> fetchProfile() async {
-    Response response = await dio.get(
-      "https://dummyjson.com/auth/me",
-    );
-
-    _dataa = response.data;
-
+    _dataa = await _authService.fetchProfile();
     notifyListeners();
   }
 
-  Future<void> setSession(String accessToken) async {
-    await storage.write(
-      key: "accessToken",
-      value: accessToken,
-    );
+  // Future<void> setSession(String accessToken) async {
+  //   await storage.write(key: "accessToken", value: accessToken);
+  //
+  //   notifyListeners();
+  // }
 
-    notifyListeners();
-  }
   Future<void> loadSession() async {
-    _accessToken = await storage.read(key: "accessToken");
-    _refreshToken = await storage.read(key: "refreshToken");
-
+    _accessToken = await _authService.getAccessToken();
+    _refreshToken = await _authService.getRefreshToken();
     notifyListeners();
   }
-  Future<void> logout(BuildContext context) async {
+
+  Future<void> logout() async {
+    await _authService.logout();
+
     _accessToken = null;
     _refreshToken = null;
     _dataa.clear();
 
-    await storage.deleteAll();
-
     notifyListeners();
-
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(
-        builder: (_) => LoginScreen(),
-      ),
-          (route) => false,
-    );
-  }
-
-  Future<bool> refreshTokenn() async {
-    try {
-      final refreshToken = await storage.read(key: "refreshToken");
-
-      if (refreshToken == null) {
-        return false;
-      }
-
-      final response = await dio.post(
-        "https://dummyjson.com/auth/refresh",
-        data: {
-          "refreshToken": refreshToken,
-        },
-      );
-
-      _accessToken = response.data["accessToken"];
-
-      await storage.write(
-        key: "accessToken",
-        value: _accessToken,
-      );
-
-      notifyListeners();
-
-      return true;
-    } on DioException catch (e) {
-      print(e.response?.data);
-      return false;
-    }
   }
 
   Future<bool> isLoggedIn() async {
-    await loadSession();
-    return _accessToken != null;
+    return await _authService.isLoggedIn();
   }
-
   void toast() {
-    Fluttertoast.showToast(
-      msg: 'Task created Successfully',
-    );
+    Fluttertoast.showToast(msg: 'Task created Successfully');
   }
-
   Uint8List? profileImage;
-
   Future<Uint8List?> pickImage(ImageSource source) async {
     final ImagePicker picker = ImagePicker();
-
     final XFile? file = await picker.pickImage(source: source);
-
     if (file != null) {
       return await file.readAsBytes();
     }
-
     return null;
   }
 
@@ -304,8 +237,10 @@ class HomeProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   void pickStartTime(BuildContext context) async {
-    DateTime? dateTime = await showOmniDateTimePicker(context: context,
+    DateTime? dateTime = await showOmniDateTimePicker(
+      context: context,
       type: OmniDateTimePickerType.time,
       is24HourMode: false,
     );
@@ -354,56 +289,22 @@ class HomeProvider extends ChangeNotifier {
 
   HomeProvider() {
     _foundTasks = List.from(data);
-    setupInterceptor();
   }
-  void setupInterceptor() {
-    dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          print("===== REQUEST =====");
-          print("URL: ${options.uri}");
-          print("Method: ${options.method}");
 
-          final token = await storage.read(key: "accessToken");
-          print("Token: $token");
-          if (token != null) {
-            options.headers["Authorization"] = "Bearer $token";
-          }
-          print("Headers: ${options.headers}");
-          handler.next(options);
-        },
-
-        onResponse: (response, handler) {
-          print("===== RESPONSE =====");
-          print("Status: ${response.statusCode}");
-          print("Data: ${response.data}");
-
-          handler.next(response);
-        },
-
-        onError: (e, handler) {
-          print("===== ERROR =====");
-          print(e.response?.statusCode);
-          print(e.message);
-
-          handler.next(e);
-        },
-      ),
-    );
-  }
 
   void runFilter(String enteredKeyword) {
     if (enteredKeyword.trim().isEmpty) {
       _foundTasks = List.from(_data);
     } else {
       _foundTasks = data.where((task) {
-        return task['title'].toString().toLowerCase().contains(enteredKeyword.toLowerCase());
+        return task['title'].toString().toLowerCase().contains(
+          enteredKeyword.toLowerCase(),
+        );
       }).toList();
     }
 
     notifyListeners();
   }
-
 
   //delete
   // void delete(Map<String, dynamic> task) {
@@ -414,21 +315,19 @@ class HomeProvider extends ChangeNotifier {
 
   //add habit
   void addHabit(
-      String title,
-      String description,
-      String date,
-      String start,
-      String end,
-      ) {
-    _data.add(
-        {
-          "title": title,
-          "description": description,
-          "date": date,
-          "start":start,
-          "end":end,
-
-        });
+    String title,
+    String description,
+    String date,
+    String start,
+    String end,
+  ) {
+    _data.add({
+      "title": title,
+      "description": description,
+      "date": date,
+      "start": start,
+      "end": end,
+    });
     runFilter('');
     notifyListeners();
   }
@@ -451,7 +350,6 @@ class HomeProvider extends ChangeNotifier {
   //   runFilter('');
   //   notifyListeners();
   // }
-
 
   void clearControllers() {
     controller.clear();
@@ -479,18 +377,19 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-
   Future<void> getData() async {
-    http.Response response = await http.get(Uri.parse('https://6a34f1e68248ee962fa5d77c.mockapi.io/api/jyoti/todo'));
+    http.Response response = await http.get(
+      Uri.parse('https://6a34f1e68248ee962fa5d77c.mockapi.io/api/jyoti/todo'),
+    );
     _data = jsonDecode(response.body);
     _foundTasks = List<dynamic>.from(_data);
     notifyListeners();
     print(_foundTasks);
-
   }
 
   Future<void> postData(BuildContext context) async {
-    http.Response response = await http.post(Uri.parse('https://6a34f1e68248ee962fa5d77c.mockapi.io/api/jyoti/todo'),
+    http.Response response = await http.post(
+      Uri.parse('https://6a34f1e68248ee962fa5d77c.mockapi.io/api/jyoti/todo'),
       headers: {'content-type': 'application/json'},
       body: jsonEncode({
         "title": controller.text.trim(),
@@ -501,41 +400,43 @@ class HomeProvider extends ChangeNotifier {
         "endTime": endTimecontroller.text.trim(),
         "category": selectedCategory,
       }),
-      );
-    if(response.statusCode==200){
+    );
+    if (response.statusCode == 200) {
       print('response.statuscode');
-     // _data.add(jsonDecode(response.body));
-     // _foundTasks=List.from(_data);
-     //  ScaffoldMessenger.of(context).showSnackBar(
-     //    SnackBar(
-     //      padding: EdgeInsets.symmetric(
-     //        horizontal: 10,
-     //        vertical: 10,
-     //      ),
-     //      backgroundColor: CustomColors.surface(context),
-     //      content: Row(
-     //        children: [
-     //          Icon(Icons.thumb_up, color: Colors.blue),
-     //          SizedBox(width: 10),
-     //          Expanded(
-     //            child: Text('Task Created Successfully',
-     //              style: TextStyle(
-     //                color:CustomColors.text(context),
-     //              ),
-     //            ),
-     //          ),
-     //        ],
-     //      ),
-     //    ),
-     //  );
+      // _data.add(jsonDecode(response.body));
+      // _foundTasks=List.from(_data);
+      //  ScaffoldMessenger.of(context).showSnackBar(
+      //    SnackBar(
+      //      padding: EdgeInsets.symmetric(
+      //        horizontal: 10,
+      //        vertical: 10,
+      //      ),
+      //      backgroundColor: CustomColors.surface(context),
+      //      content: Row(
+      //        children: [
+      //          Icon(Icons.thumb_up, color: Colors.blue),
+      //          SizedBox(width: 10),
+      //          Expanded(
+      //            child: Text('Task Created Successfully',
+      //              style: TextStyle(
+      //                color:CustomColors.text(context),
+      //              ),
+      //            ),
+      //          ),
+      //        ],
+      //      ),
+      //    ),
+      //  );
       notifyListeners();
     }
-
   }
 
   Future<bool> deleteData(String id) async {
     final response = await http.delete(
-      Uri.parse('https://6a34f1e68248ee962fa5d77c.mockapi.io/api/jyoti/todo/$id',),);
+      Uri.parse(
+        'https://6a34f1e68248ee962fa5d77c.mockapi.io/api/jyoti/todo/$id',
+      ),
+    );
 
     if (response.statusCode == 200) {
       _data.removeWhere((task) => task['id'] == id);
@@ -546,33 +447,35 @@ class HomeProvider extends ChangeNotifier {
     return false;
   }
 
-  Future<bool> updateData(BuildContext context,
-      String id,
-      String title,
-      String description,
-      String date,
-      String category,
-      String startTime,
-      String endTime,
-
-      ) async {
+  Future<bool> updateData(
+    BuildContext context,
+    String id,
+    String title,
+    String description,
+    String date,
+    String category,
+    String startTime,
+    String endTime,
+  ) async {
     http.Response response = await http.put(
-      Uri.parse('https://6a34f1e68248ee962fa5d77c.mockapi.io/api/jyoti/todo/$id',),
+      Uri.parse(
+        'https://6a34f1e68248ee962fa5d77c.mockapi.io/api/jyoti/todo/$id',
+      ),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'title': title,
         'description': description,
         'date': date,
-        'category':category,
-        'startTime':startTime,
-        'endTime':endTime,
-
+        'category': category,
+        'startTime': startTime,
+        'endTime': endTime,
       }),
     );
-    if (response.statusCode == 200) {await getData();
+    if (response.statusCode == 200) {
+      await getData();
       notifyListeners();
       return true;
-    }else{
+    } else {
       return false;
     }
   }
@@ -581,6 +484,7 @@ class HomeProvider extends ChangeNotifier {
     _selectedCategory = category;
     notifyListeners();
   }
+
   // static final SessionController _instance=SessionController();
   // static SessionController get instance =>_instance;
   //
@@ -598,9 +502,3 @@ class HomeProvider extends ChangeNotifier {
   //   await storage.write(key: 'expiryData', value: expiryData.toIso8601String());
   // }
 }
-
-
-
-
-
-

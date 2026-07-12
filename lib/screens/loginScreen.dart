@@ -87,7 +87,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         bool success = await sessionProvider.login(
                           sessionProvider.usernameController.text,
                           sessionProvider.passwordController.text,
-                          context,
                         );
 
                         if (success) {
