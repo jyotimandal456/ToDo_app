@@ -14,20 +14,20 @@ import 'package:untitled/screens/loginScreen.dart';
 import 'package:untitled/screens/mainscreen.dart';
 
 class HomeProvider extends ChangeNotifier {
+  final Dio dio = Dio();
+  final FlutterSecureStorage storage = const FlutterSecureStorage();
   List<dynamic> _data = [];
-
   List<dynamic> get data => _data;
-  String? _userId;
-  String? get userId=>_userId;
-  String? _token;
-  String? get token=>_token;
+  // String? _userId;
+  // String? get userId=>_userId;
+  // String? _token;
+  // String? get token=>_token;
   String? _accessToken;
   String? get acessToken =>_accessToken;
+  String? _refreshToken;
+  String? get refreshToken =>_refreshToken;
   Map<String,dynamic> _dataa={};
   Map<String,dynamic> get dataa=>_dataa;
-
-
-
   TextEditingController _controller = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -64,37 +64,39 @@ class HomeProvider extends ChangeNotifier {
   static final HomeProvider _instance = HomeProvider();
   static HomeProvider get instance => _instance;
 
-  Future<void> login(
+  Future<bool> login(
       String username,
       String password,
       BuildContext context,
       ) async {
-    final Dio dio = Dio();
-
     try {
-      Response response = await dio.post("https://dummyjson.com/auth/login",
+      Response response = await dio.post(
+        "https://dummyjson.com/auth/login",
         data: {
           "username": username,
           "password": password,
         },
       );
 
-      if (response.statusCode == 200) {
-        _accessToken = response.data["accessToken"];
+      _accessToken = response.data["accessToken"];
+      _refreshToken = response.data["refreshToken"];
+      await storage.write(
+        key: "accessToken",
+        value: _accessToken,
+      );
+      await storage.write(
+        key: "refreshToken",
+        value: _refreshToken,
+      );
 
-        await setSession(_accessToken!);
+      notifyListeners();
 
-        await fetchProfile();
-
-        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => Mainscreen(),
-          ),
-        );
-      }
+      return true;
     } on DioException catch (e) {
       print(e.response?.data);
+      return false;
     }
   }
-
   // void login(String username,String password,context) async{
   //   http.Response response =await http.post(Uri.parse("https://dummyjson.com/auth/login"),
   //       headers: {'content-type':'application/json'},
@@ -155,23 +157,16 @@ class HomeProvider extends ChangeNotifier {
   // }
 
   Future<void> fetchProfile() async {
-    await loadSession();
-
-    final Dio dio = Dio();
-
-    Response response = await dio.get("https://dummyjson.com/auth/me",
-      options: Options(
-        headers: {
-          "Authorization": "Bearer $_accessToken",
-        },
-      ),
+    Response response = await dio.get(
+      "https://dummyjson.com/auth/me",
     );
+
     _dataa = response.data;
+
     notifyListeners();
   }
 
   Future<void> setSession(String accessToken) async {
-    const storage = FlutterSecureStorage();
     await storage.write(
       key: "accessToken",
       value: accessToken,
@@ -179,70 +174,83 @@ class HomeProvider extends ChangeNotifier {
 
     notifyListeners();
   }
-
   Future<void> loadSession() async {
-    const storage = FlutterSecureStorage();
-    final response= await Future.wait([storage.read(key: 'accessToken'),
-    ]);
-    _accessToken=response[0];
+    _accessToken = await storage.read(key: "accessToken");
+    _refreshToken = await storage.read(key: "refreshToken");
+
     notifyListeners();
+  }
+  Future<void> logout(BuildContext context) async {
+    _accessToken = null;
+    _refreshToken = null;
+    _dataa.clear();
+
+    await storage.deleteAll();
+
+    notifyListeners();
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (_) => LoginScreen(),
+      ),
+          (route) => false,
+    );
   }
 
-  Future<void> clearSession() async {
-    _accessToken = null;
-    const stroage=FlutterSecureStorage();
-    await Future.wait([stroage.delete(key: 'accessToken'),
-    ]);
-    notifyListeners();
-    // const storage = FlutterSecureStorage();
-    // await storage.delete(key: 'userId');
-    // await storage.delete(key: 'token');
-  }
-  Future<String?> refreshToken(BuildContext context) async {
-    const storage = FlutterSecureStorage();
-    final refreshToken = await storage.read(key: "refreshToken");
-    final dio = Dio();
-    final response = await dio.post(
-      "https://dummyjson.com/auth/refresh",
-      data: {"refreshToken": refreshToken,
-      },
-    );
-    if (response.statusCode == 200) {
-      final newToken = response.data["accessToken"];
+  Future<bool> refreshTokenn() async {
+    try {
+      final refreshToken = await storage.read(key: "refreshToken");
+
+      if (refreshToken == null) {
+        return false;
+      }
+
+      final response = await dio.post(
+        "https://dummyjson.com/auth/refresh",
+        data: {
+          "refreshToken": refreshToken,
+        },
+      );
+
+      _accessToken = response.data["accessToken"];
+
       await storage.write(
         key: "accessToken",
-        value: newToken,
+        value: _accessToken,
       );
-      return newToken;
+
+      notifyListeners();
+
+      return true;
+    } on DioException catch (e) {
+      print(e.response?.data);
+      return false;
     }
-    if(response.statusCode==200|| response.statusCode==201){
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => Mainscreen()));
-    }else{
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => LoginScreen()));
-    }
-    notifyListeners();
-    return null;
   }
 
-
-Future<bool> isLoggedIn() async {
-   await loadSession();
-  return userId != null && token != null;
- }
+  Future<bool> isLoggedIn() async {
+    await loadSession();
+    return _accessToken != null;
+  }
 
   void toast() {
-    Fluttertoast.showToast(msg: 'Task created Successfuly');
+    Fluttertoast.showToast(
+      msg: 'Task created Successfully',
+    );
   }
 
   Uint8List? profileImage;
 
   Future<Uint8List?> pickImage(ImageSource source) async {
-    final ImagePicker img = ImagePicker();
+    final ImagePicker picker = ImagePicker();
 
-    XFile? file = await img.pickImage(source: source);
+    final XFile? file = await picker.pickImage(source: source);
+
     if (file != null) {
       return await file.readAsBytes();
     }
+
     return null;
   }
 
@@ -346,6 +354,42 @@ Future<bool> isLoggedIn() async {
 
   HomeProvider() {
     _foundTasks = List.from(data);
+    setupInterceptor();
+  }
+  void setupInterceptor() {
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          print("===== REQUEST =====");
+          print("URL: ${options.uri}");
+          print("Method: ${options.method}");
+
+          final token = await storage.read(key: "accessToken");
+          print("Token: $token");
+          if (token != null) {
+            options.headers["Authorization"] = "Bearer $token";
+          }
+          print("Headers: ${options.headers}");
+          handler.next(options);
+        },
+
+        onResponse: (response, handler) {
+          print("===== RESPONSE =====");
+          print("Status: ${response.statusCode}");
+          print("Data: ${response.data}");
+
+          handler.next(response);
+        },
+
+        onError: (e, handler) {
+          print("===== ERROR =====");
+          print(e.response?.statusCode);
+          print(e.message);
+
+          handler.next(e);
+        },
+      ),
+    );
   }
 
   void runFilter(String enteredKeyword) {
@@ -559,31 +603,4 @@ Future<bool> isLoggedIn() async {
 
 
 
-
-
-
-
-
-
-
-
-
-
-// class Habit {
-//   final String title;
-//   final String description;
-//   final String date;
-//   final String time;
-//   bool isCompleted;
-//
-//
-//   Habit({
-//     required this.title,
-//     required this.description,
-//     required this.date,
-//     required this.time,
-//     this.isCompleted = false,
-//
-//   });
-//}
 

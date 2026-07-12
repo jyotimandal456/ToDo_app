@@ -137,7 +137,7 @@ class ProfileScreen extends StatelessWidget {
               ElevatedButton.icon(
                   onPressed: () async {
                     provider.clearControllers();
-                   await HomeProvider.instance.clearSession();
+                    await provider.logout(context);
                     Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => Homescreen(),), (route) => false,);
                   },
                 icon: Icon(Icons.logout),
