@@ -18,23 +18,32 @@ class Homescreen extends StatefulWidget {
 class _HomescreenState extends State<Homescreen> {
   @override
   @override
+  @override
   void initState() {
-    final HomeProvider homeProvider=Provider.of<HomeProvider>(context,listen: false);
     super.initState();
-    homeProvider.refreshToken(context);
+
     checkSession();
   }
   Future<void> checkSession() async {
     final session = HomeProvider.instance;
-    await session.loadSession();
-    Timer( Duration(seconds: 2), () {if (!mounted)
-      return;
-      if (session.acessToken == null) {Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => LoginScreen(),), (route) => false);
-      } else {
-        Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) =>  Mainscreen(),), (route) => false,
-        );
-      }
-    });
+
+    bool loggedIn = await session.isLoggedIn();
+
+    await Future.delayed(const Duration(seconds: 2));
+
+    if (!mounted) return;
+
+    if (loggedIn) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => Mainscreen(),
+        ),
+      );
+    } else {
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => LoginScreen(),),
+      );
+    }
   }
   @override
   Widget build(BuildContext context) {

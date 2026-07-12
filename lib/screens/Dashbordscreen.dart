@@ -178,13 +178,11 @@ class _DashbordscreenState extends State<Dashbordscreen> {
                                           final task = provider.foundTasks[index];
                                            await provider.deleteData(task['id']);
                                           Navigator.pop(context);
-
                                         },
                                             child:Text('Sure'))
                                       ],
                                     );
                                   });
-
                                 },
                                 backgroundColor: CustomColors.surface(context),
                                 icon: Icons.delete,

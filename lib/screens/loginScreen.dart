@@ -84,13 +84,22 @@ class _LoginScreenState extends State<LoginScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                       onPressed: () async {
-                        sessionProvider.login(
-                            sessionProvider.usernameController.value.text,
-                            sessionProvider.passwordController.value.text,
-                            context);
-                        await sessionProvider.refreshToken(context);
-                        await sessionProvider.fetchProfile();
+                        bool success = await sessionProvider.login(
+                          sessionProvider.usernameController.text,
+                          sessionProvider.passwordController.text,
+                          context,
+                        );
 
+                        if (success) {
+                          await sessionProvider.fetchProfile();
+
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => Mainscreen(),
+                            ),
+                          );
+                        }
                       },
                     style: ElevatedButton.styleFrom(
                       backgroundColor:CustomColors.appBar(context),
