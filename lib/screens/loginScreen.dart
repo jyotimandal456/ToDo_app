@@ -8,11 +8,9 @@ import '../providers/home_provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
-
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
-
 class _LoginScreenState extends State<LoginScreen> {
   late final HomeProvider sessionProvider = Provider.of<HomeProvider>(context,listen: false);
   @override
@@ -84,19 +82,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                       onPressed: () async {
+
+                        debugPrint("Button Clicked");
                         bool success = await sessionProvider.login(
                           sessionProvider.usernameController.text,
                           sessionProvider.passwordController.text,
                         );
-
                         if (success) {
+                          debugPrint("loginSuccessful");
                           await sessionProvider.fetchProfile();
-
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => Mainscreen(),
-                            ),
+                          Navigator.pushReplacement(context,
+                            MaterialPageRoute(builder: (_) => Mainscreen(),),
                           );
                         }
                       },

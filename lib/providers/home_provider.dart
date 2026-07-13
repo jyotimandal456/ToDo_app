@@ -74,6 +74,9 @@ class HomeProvider extends ChangeNotifier {
       password,
     );
 
+    debugPrint("After calling auth service ");
+    debugPrint(response.toString());
+
     if (response == null) {
       return false;
     }
@@ -458,9 +461,7 @@ class HomeProvider extends ChangeNotifier {
     String endTime,
   ) async {
     http.Response response = await http.put(
-      Uri.parse(
-        'https://6a34f1e68248ee962fa5d77c.mockapi.io/api/jyoti/todo/$id',
-      ),
+      Uri.parse('https://6a34f1e68248ee962fa5d77c.mockapi.io/api/jyoti/todo/$id',),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'title': title,
