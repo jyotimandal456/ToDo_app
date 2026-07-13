@@ -8,6 +8,7 @@ import 'package:untitled/screens/mainscreen.dart';
 import 'package:untitled/screens/sliver.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp( ChangeNotifierProvider(create: (_)=>HomeProvider(),
   child: const MyApp(),
   ),
