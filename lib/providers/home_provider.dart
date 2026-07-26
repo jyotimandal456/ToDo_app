@@ -146,18 +146,15 @@ class HomeProvider extends ChangeNotifier {
   //   print(response.body);
   //   notifyListeners();
   // }
-
   Future<void> fetchProfile() async {
     _dataa = await _authService.fetchProfile();
     notifyListeners();
   }
-
   // Future<void> setSession(String accessToken) async {
   //   await storage.write(key: "accessToken", value: accessToken);
   //
   //   notifyListeners();
   // }
-
   Future<void> loadSession() async {
     _accessToken = await _authService.getAccessToken();
     _refreshToken = await _authService.getRefreshToken();

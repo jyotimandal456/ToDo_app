@@ -25,7 +25,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             return Column(
               children: [
                 SizedBox(height: 30),
-
                 Stack(
                   children: [
                     CircleAvatar(
