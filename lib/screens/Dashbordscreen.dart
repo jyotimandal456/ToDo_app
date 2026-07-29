@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:provider/provider.dart';
 import 'package:untitled/Colors/custom_colors.dart';
-import 'package:untitled/providers/home_provider.dart';
+import 'package:untitled/providers/userProvider/home_provider.dart';
 import 'package:untitled/screens/Introscreen.dart';
 import 'package:untitled/screens/profile_screen.dart';
 import 'package:untitled/widgets/calendar.dart';

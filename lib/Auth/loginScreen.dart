@@ -4,7 +4,7 @@ import 'package:untitled/Colors/custom_colors.dart';
 import 'package:untitled/screens/Dashbordscreen.dart';
 import 'package:untitled/screens/mainscreen.dart';
 
-import '../providers/home_provider.dart';
+import '../providers/userProvider/home_provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});

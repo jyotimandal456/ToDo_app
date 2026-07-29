@@ -10,10 +10,10 @@ import 'package:numberpicker/numberpicker.dart';
 import 'package:intl/intl.dart';
 import 'package:omni_datetime_picker/omni_datetime_picker.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:untitled/screens/loginScreen.dart';
+import 'package:untitled/Auth/loginScreen.dart';
 import 'package:untitled/screens/mainscreen.dart';
 
-import '../services/dio_introcepter.dart';
+import '../../services/dio_introcepter.dart';
 
 class HomeProvider extends ChangeNotifier {
   final AuthService _authService = AuthService();

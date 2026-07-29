@@ -36,6 +36,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - .env
     - assets/img2.jpeg
     - assets/img3.jpeg
     - assets/img5.jpeg
