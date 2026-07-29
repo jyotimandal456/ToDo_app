@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:untitled/Colors/custom_colors.dart';
-import 'package:untitled/providers/home_provider.dart';
+import 'package:untitled/providers/userProvider/home_provider.dart';
 import 'package:untitled/screens/Introscreen.dart';
 
 class ProfileScreen extends StatefulWidget {

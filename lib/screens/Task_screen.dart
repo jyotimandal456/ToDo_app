@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:untitled/Colors/custom_colors.dart';
-import '../providers/home_provider.dart';
+import '../providers/userProvider/home_provider.dart';
 
 class TaskScreen extends StatelessWidget {
   final int? editIndex;

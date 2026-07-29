@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:untitled/Colors/custom_colors.dart';
-import 'package:untitled/providers/home_provider.dart';
+import 'package:untitled/providers/userProvider/home_provider.dart';
 import 'package:untitled/screens/Dashbordscreen.dart';
-import 'package:untitled/screens/loginScreen.dart';
+import 'package:untitled/Auth/loginScreen.dart';
 import 'package:untitled/screens/mainscreen.dart';
 
 class Homescreen extends StatefulWidget {

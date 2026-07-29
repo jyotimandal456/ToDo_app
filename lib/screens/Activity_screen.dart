@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:untitled/Colors/custom_colors.dart';
 import 'package:untitled/screens/mainscreen.dart';
-import '../providers/home_provider.dart';
+import '../providers/userProvider/home_provider.dart';
 
 class ActivityScreen extends StatelessWidget {
   const ActivityScreen({super.key});
