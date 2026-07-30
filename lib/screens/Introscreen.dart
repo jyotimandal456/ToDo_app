@@ -1,7 +1,8 @@
 import 'dart:async';
-
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:untitled/AdminScreens/Admin_DashboardScreen.dart';
 import 'package:untitled/Colors/custom_colors.dart';
 import 'package:untitled/providers/userProvider/home_provider.dart';
 import 'package:untitled/screens/Dashbordscreen.dart';
@@ -20,20 +21,33 @@ class _HomescreenState extends State<Homescreen> {
     super.initState();
     checkSession();
   }
+
+
   Future<void> checkSession() async {
-    final session = context.read<HomeProvider>();
-    await session.loadSession();
-    bool loggedIn = await session.isLoggedIn();
-    debugPrint("Is logged in");
-    debugPrint(loggedIn.toString());
     await Future.delayed(const Duration(seconds: 2));
+
     if (!mounted) return;
-    if (loggedIn) {
-      await session.fetchProfile();
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) =>  Mainscreen(),),
+
+    final user = Supabase.instance.client.auth.currentUser;
+
+    if (user != null) {
+      debugPrint("User Logged In");
+      debugPrint("Email: ${user.email}");
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => AdminDashboardscreen(),
+        ),
       );
     } else {
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) =>  LoginScreen(),),
+      debugPrint("No User Logged In");
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>  LoginScreen(),
+        ),
       );
     }
   }
@@ -77,7 +91,7 @@ class _HomescreenState extends State<Homescreen> {
                     ),
                   ),
                   onPressed: () {
-                    Navigator.push(context,MaterialPageRoute(builder:(_)=>Mainscreen()));
+                   // Navigator.push(context,MaterialPageRoute(builder:(_)=>Mainscreen()));
                   },
                   child:  Text(
                     "Explore",

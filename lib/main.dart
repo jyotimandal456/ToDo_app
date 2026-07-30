@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:untitled/AdminScreens/Admin_DashboardScreen.dart';
 import 'package:untitled/providers/admin_provider/Admin_provider.dart';
+import 'package:untitled/providers/admin_provider/supabase_provider.dart';
 import 'package:untitled/providers/userProvider/home_provider.dart';
 import 'package:untitled/screens/Dashbordscreen.dart';
 import 'package:untitled/screens/Introscreen.dart';
@@ -23,6 +24,7 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => AdminProvider()),
         ChangeNotifierProvider(create: (_) => HomeProvider()),
+        ChangeNotifierProvider(create: (_)=>SupabaseProvider()),
       ],
       child: MyApp(),
     ),
@@ -41,7 +43,7 @@ class MyApp extends StatelessWidget {
           themeMode: provider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
           theme: ThemeData.light(),
           darkTheme: ThemeData.dark(),
-          home: AdminDashboardscreen(),
+          home: Homescreen() ,
         );
       },
     );
