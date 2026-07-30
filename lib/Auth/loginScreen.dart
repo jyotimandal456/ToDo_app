@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:untitled/Auth/SignupScreen.dart';
 import 'package:untitled/Colors/custom_colors.dart';
 import 'package:untitled/screens/Dashbordscreen.dart';
 import 'package:untitled/screens/mainscreen.dart';
 
+import '../providers/admin_provider/supabase_provider.dart';
 import '../providers/userProvider/home_provider.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -57,8 +59,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextField(
                   controller: sessionProvider.usernameController,
                   decoration: InputDecoration(
-                    labelText: "Username",
-                    prefixIcon:  Icon(Icons.person),
+                    labelText: "email",
+                    prefixIcon:  Icon(Icons.email_outlined),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -82,17 +84,28 @@ class _LoginScreenState extends State<LoginScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                       onPressed: () async {
-
-                        debugPrint("Button Clicked");
-                        bool success = await sessionProvider.login(
-                          sessionProvider.usernameController.text,
-                          sessionProvider.passwordController.text,
+                        final auth = Provider.of<SupabaseProvider>(
+                          context,
+                          listen: false,
                         );
-                        if (success) {
-                          debugPrint("loginSuccessful");
-                          await sessionProvider.fetchProfile();
-                          Navigator.pushReplacement(context,
-                            MaterialPageRoute(builder: (_) => Mainscreen(),),
+
+                        final error = await auth.login(
+                          sessionProvider.usernameController.text.trim(),
+                          sessionProvider.passwordController.text.trim(),
+                        );
+
+                        if (!mounted) return;
+
+                        if (error == null) {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const Mainscreen(),
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(error)),
                           );
                         }
                       },
@@ -107,6 +120,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
+                TextButton(onPressed: () {
+                  Navigator.push(context, MaterialPageRoute(builder: (_)=>Signupscreen()));
+                }, child: Text("create Account"))
               ],
             ),
           ),

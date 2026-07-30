@@ -145,12 +145,12 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
     return Scaffold(
       backgroundColor: Color(0xffF6F7FB),
 
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {},
-        // backgroundColor: Colors.indigo,
-        icon: Icon(Icons.add),
-        label: Text("Assign Task"),
-      ),
+      // floatingActionButton: FloatingActionButton.extended(
+      //   onPressed: () {},
+      //   // backgroundColor: Colors.indigo,
+      //   icon: Icon(Icons.add),
+      //   label: Text("Assign Task"),
+      // ),
 
       body: Consumer<AdminProvider>(
         builder: (context, provider, child) {
@@ -170,12 +170,6 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
                     onPressed: () {},
                     icon: Icon(Icons.notifications_none, color: Colors.white),
                   ),
-                  // Padding(
-                  //   padding: EdgeInsets.only(right: 15),
-                  //   child: CircleAvatar(
-                  //     radius: 24,
-                  //   ),
-                  // ),
                 ],
 
                 flexibleSpace: FlexibleSpaceBar(
@@ -187,11 +181,18 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
                       Row(
                         children: [
                           Padding(
-                            padding: EdgeInsets.only(right: 15),
-                            child: CircleAvatar(radius: 20),
+                            padding:  EdgeInsets.only(right:3),
+                            child: IconButton(
+                              onPressed: () {
+                              },
+                              icon:  CircleAvatar(
+                                radius: 20,
+                                child: Icon(Icons.person),
+                              ),
+                            ),
                           ),
                           Text(
-                            "Jyoti Mandal ",
+                            "Jyoti Mandal",
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
