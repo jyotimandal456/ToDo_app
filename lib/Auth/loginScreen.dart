@@ -14,7 +14,7 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 class _LoginScreenState extends State<LoginScreen> {
-  late final HomeProvider sessionProvider = Provider.of<HomeProvider>(context,listen: false);
+  late final SupabaseProvider sessionProvider = Provider.of<SupabaseProvider>(context,listen: false);
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -57,7 +57,7 @@ class _LoginScreenState extends State<LoginScreen> {
                  SizedBox(height: 20),
 
                 TextField(
-                  controller: sessionProvider.usernameController,
+                  controller: sessionProvider.emailController,
                   decoration: InputDecoration(
                     labelText: "email",
                     prefixIcon:  Icon(Icons.email_outlined),
@@ -82,43 +82,22 @@ class _LoginScreenState extends State<LoginScreen> {
                  SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton(
-                      onPressed: () async {
-                        final auth = Provider.of<SupabaseProvider>(
-                          context,
-                          listen: false,
-                        );
-
-                        final error = await auth.login(
-                          sessionProvider.usernameController.text.trim(),
-                          sessionProvider.passwordController.text.trim(),
-                        );
-
-                        if (!mounted) return;
-
-                        if (error == null) {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const Mainscreen(),
-                            ),
-                          );
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(error)),
-                          );
-                        }
-                      },
+                  child:ElevatedButton(
+                    onPressed: () async {
+                      await sessionProvider.login(context);
+                    },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor:CustomColors.appBar(context),
+                      backgroundColor: CustomColors.appBar(context),
                       padding:  EdgeInsets.symmetric(vertical: 15),
                     ),
-                    child:  Text(
+                    child: Text(
                       "Login",
-                      style: TextStyle(color: Colors.white,
-                      fontSize: 16),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                      ),
                     ),
-                  ),
+                  )
                 ),
                 TextButton(onPressed: () {
                   Navigator.push(context, MaterialPageRoute(builder: (_)=>Signupscreen()));
