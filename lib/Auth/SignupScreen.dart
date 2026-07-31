@@ -11,28 +11,29 @@ class Signupscreen extends StatefulWidget {
 
 class _SignupscreenState extends State<Signupscreen> {
   bool hidePassword = true;
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
+
+  late SupabaseProvider provider;
 
   @override
-  void dispose() {
-    emailController.dispose();
-    passwordController.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    provider = context.read<SupabaseProvider>();
   }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar:AppBar(
+      appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.blue),
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.blue),
           onPressed: () => Navigator.pop(context),
         ),
       ),
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -45,18 +46,16 @@ class _SignupscreenState extends State<Signupscreen> {
             ],
           ),
         ),
-
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               child: Container(
-                padding: EdgeInsets.all(25),
-
+                padding: const EdgeInsets.all(25),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(25),
-                  boxShadow: [
+                  boxShadow: const [
                     BoxShadow(
                       blurRadius: 15,
                       spreadRadius: 2,
@@ -64,18 +63,16 @@ class _SignupscreenState extends State<Signupscreen> {
                     ),
                   ],
                 ),
-
                 child: Column(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.person_add_alt_1,
                       size: 70,
                       color: Color(0xff667eea),
                     ),
+                    const SizedBox(height: 15),
 
-                    SizedBox(height: 15),
-
-                    Text(
+                    const Text(
                       "Create Account",
                       style: TextStyle(
                         fontSize: 28,
@@ -83,33 +80,27 @@ class _SignupscreenState extends State<Signupscreen> {
                       ),
                     ),
 
-                    SizedBox(height: 8),
-
-                    Text(
-                      "Sign up to get started",
-                      style: TextStyle(color: Colors.grey, fontSize: 15),
-                    ),
-
-                    SizedBox(height: 30),
+                    const SizedBox(height: 30),
 
                     TextField(
-                      controller: emailController,
+                      controller: provider.emailController,
                       decoration: InputDecoration(
                         labelText: "Email",
-                        prefixIcon: Icon(Icons.email_outlined),
+                        prefixIcon: const Icon(Icons.email_outlined),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(15),
                         ),
                       ),
                     ),
 
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
+
                     TextField(
-                      controller: passwordController,
+                      controller: provider.passwordController,
                       obscureText: hidePassword,
                       decoration: InputDecoration(
                         labelText: "Password",
-                        prefixIcon: Icon(Icons.lock_outline),
+                        prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
                           onPressed: () {
                             setState(() {
@@ -128,42 +119,22 @@ class _SignupscreenState extends State<Signupscreen> {
                       ),
                     ),
 
-                    SizedBox(height: 30),
+                    const SizedBox(height: 30),
 
                     SizedBox(
                       width: double.infinity,
                       height: 50,
                       child: ElevatedButton(
                         onPressed: () async {
-                          final auth = context.read<SupabaseProvider>();
-                          final error = await auth.signUp(
-                            emailController.text.trim(),
-                            passwordController.text.trim(),
-                          );
-
-                          if (error == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text("Account created successfully"),
-                              ),
-                            );
-
-                            Navigator.pop(context);
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(error),
-                              ),
-                            );
-                          }
+                          await provider.register(context);
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Color(0xff667eea),
+                          backgroundColor: const Color(0xff667eea),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(15),
                           ),
                         ),
-                        child: Text(
+                        child: const Text(
                           "Create Account",
                           style: TextStyle(
                             fontSize: 17,
@@ -173,7 +144,6 @@ class _SignupscreenState extends State<Signupscreen> {
                         ),
                       ),
                     ),
-                    SizedBox(height: 20),
                   ],
                 ),
               ),
