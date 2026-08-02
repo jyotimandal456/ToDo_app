@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:untitled/Auth/LoginScreen.dart';
 import 'package:untitled/Colors/custom_colors.dart';
 import 'package:untitled/providers/userProvider/home_provider.dart';
-import 'package:untitled/screens/Introscreen.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  ProfileScreen({super.key});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -13,134 +13,122 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   @override
+  void initState() {
+    super.initState();
+
+    Future.microtask(() {
+      context.read<HomeProvider>().getUserData();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Profile"),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        child: Consumer<HomeProvider>(
-          builder: (context, provider, _) {
-            return Column(
+      appBar: AppBar(title: Text("Profile"), centerTitle: true),
+      body: Consumer<HomeProvider>(
+        builder: (context, provider, child) {
+          return SingleChildScrollView(
+            child: Column(
               children: [
                 SizedBox(height: 30),
+
                 Stack(
+                  alignment: Alignment.bottomRight,
                   children: [
                     CircleAvatar(
-                      radius: 65,
-                      backgroundColor: CustomColors.shadow(context),
-                      backgroundImage: provider.profileImage != null
-                          ? MemoryImage(provider.profileImage!)
-                          : provider.dataa['image'] != null
-                          ? NetworkImage(provider.dataa['image'])
-                          : NetworkImage(
-                        'https://img.magnific.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3467.jpg?semt=ais_hybrid&w=740&q=80',
-                      ),
+                      radius: 60,
+                      backgroundImage: provider.dataa["profile"] ?? '' != null &&
+                          provider.dataa["profile"].toString().isNotEmpty
+                          ? NetworkImage(provider.dataa["profile"])
+                          : null,
+                      child: provider.dataa["profile"] == null ||
+                          provider.dataa["profile"].toString().isEmpty
+                          ? Icon(
+                        Icons.person,
+                        size: 60,
+                      )
+                          : null,
                     ),
 
-                    Positioned(
-                      bottom: -9,
-                      left: 70,
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: Colors.blue,
                       child: IconButton(
-                        onPressed: () {
-                          provider.selectImage();
-                        },
+                        padding: EdgeInsets.zero,
                         icon: Icon(
-                          Icons.add_a_photo,
-                          size: 25,
+                          Icons.camera_alt,
+                          color: Colors.white,
+                          size: 18,
                         ),
+                        onPressed: () async{
+                           await provider.selectImage();
+                        },
                       ),
                     ),
                   ],
                 ),
 
-                SizedBox(height: 5),
+                SizedBox(height: 20),
 
                 Text(
-                  provider.dataa['username'] ?? "",
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  provider.dataa['name'] ?? "",
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
 
-                SizedBox(height: 3),
+                SizedBox(height: 8),
 
                 Text(
                   provider.dataa['email'] ?? "",
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                  ),
+                  style: TextStyle(fontSize: 16, color: Colors.grey),
                 ),
 
                 SizedBox(height: 30),
 
                 Card(
-                  margin: EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
+                  margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: ListTile(
                     leading: Icon(Icons.person_outline),
                     title: Text("Edit Profile"),
-                    trailing: Icon(
-                      Icons.arrow_forward_ios,
-                      size: 16,
-                    ),
+                    trailing: Icon(Icons.arrow_forward_ios, size: 16),
                     onTap: () {},
                   ),
                 ),
 
                 Card(
-                  margin: EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
+                  margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: ListTile(
                     leading: Icon(Icons.notifications_outlined),
                     title: Text("Notifications"),
-                    trailing: Icon(
-                      Icons.arrow_forward_ios,
-                      size: 16,
-                    ),
+                    trailing: Icon(Icons.arrow_forward_ios, size: 16),
                     onTap: () {},
                   ),
                 ),
 
                 Card(
-                  margin: EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
+                  margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: ListTile(
                     leading: Icon(Icons.lock_outline),
                     title: Text("Privacy"),
-                    trailing: Icon(
-                      Icons.arrow_forward_ios,
-                      size: 16,
-                    ),
+                    trailing: Icon(Icons.arrow_forward_ios, size: 16),
                     onTap: () {},
                   ),
                 ),
 
                 Card(
-                  margin: EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
+                  margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: ListTile(
-                    leading: Icon(Icons.settings_outlined),
+                    leading: Icon(Icons.logout),
                     title: Text("Logout"),
-                    trailing: Icon(
-                      Icons.arrow_forward_ios,
-                      size: 16,
-                    ),
+                    trailing: Icon(Icons.arrow_forward_ios, size: 16),
                     onTap: () async {
                       await provider.logout();
 
-                      Navigator.pushAndRemoveUntil(context,
-                        MaterialPageRoute(builder: (context) => Homescreen(),), (route) => false,
+                      if (!mounted) return;
+
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (_) => LoginScreen()),
+                        (route) => false,
                       );
                     },
                   ),
@@ -148,9 +136,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 SizedBox(height: 30),
               ],
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }

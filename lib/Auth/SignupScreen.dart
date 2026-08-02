@@ -80,7 +80,18 @@ class _SignupscreenState extends State<Signupscreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 30),
+                   SizedBox(height: 30),
+                    TextField(
+                      controller: provider.nameController,
+                      decoration: InputDecoration(
+                        labelText: "Name",
+                        prefixIcon:  Icon(Icons.person),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 20,),
 
                     TextField(
                       controller: provider.emailController,
@@ -93,14 +104,14 @@ class _SignupscreenState extends State<Signupscreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 20),
+                SizedBox(height: 20),
 
                     TextField(
                       controller: provider.passwordController,
                       obscureText: hidePassword,
                       decoration: InputDecoration(
                         labelText: "Password",
-                        prefixIcon: const Icon(Icons.lock_outline),
+                        prefixIcon:  Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
                           onPressed: () {
                             setState(() {
@@ -119,7 +130,7 @@ class _SignupscreenState extends State<Signupscreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 30),
+                   SizedBox(height: 30),
 
                     SizedBox(
                       width: double.infinity,
@@ -129,12 +140,12 @@ class _SignupscreenState extends State<Signupscreen> {
                           await provider.register(context);
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xff667eea),
+                          backgroundColor:  Color(0xff667eea),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(15),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           "Create Account",
                           style: TextStyle(
                             fontSize: 17,

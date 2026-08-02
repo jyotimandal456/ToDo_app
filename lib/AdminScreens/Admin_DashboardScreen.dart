@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:untitled/providers/admin_provider/Admin_provider.dart';
 
+import 'Admin_ProfileScreen.dart';
+
 class AdminDashboardscreen extends StatefulWidget {
   const AdminDashboardscreen({super.key});
 
@@ -184,6 +186,7 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
                             padding:  EdgeInsets.only(right:3),
                             child: IconButton(
                               onPressed: () {
+                                Navigator.push(context, MaterialPageRoute(builder: (context)=>AdminProfileScreen()));
                               },
                               icon:  CircleAvatar(
                                 radius: 20,
@@ -266,7 +269,6 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
                     itemCount: provider.recentTasks.length,
                     itemBuilder: (context, index) {
                       final task = provider.recentTasks[index];
-
                       return recentTaskCard(task);
                     },
                   ),
