@@ -63,14 +63,19 @@ class _DashbordscreenState extends State<Dashbordscreen> {
                 },
 
                 child:CircleAvatar(
-                  radius:18,
-                  backgroundColor: CustomColors.shadow(context),
-                  backgroundImage: provider.profileImage != null
-                      ? MemoryImage(provider.profileImage!)
-                      : provider.dataa["image"] != null
-                      ? NetworkImage(provider.dataa["image"])
-                      :  AssetImage("assets/OIP (5).jpeg") as ImageProvider,
-                ),
+                  radius: 20,
+                  backgroundImage: provider.dataa["profile"] != null &&
+                      provider.dataa["profile"].toString().isNotEmpty
+                      ? NetworkImage(provider.dataa["profile"])
+                      : null,
+                  child: provider.dataa["profile"] == null ||
+                      provider.dataa["profile"].toString().isEmpty
+                      ? Icon(
+                    Icons.person,
+                    size: 40,
+                  )
+                      : null,
+                )
 
               ),
 

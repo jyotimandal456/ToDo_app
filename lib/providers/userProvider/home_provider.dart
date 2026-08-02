@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,8 @@ import 'package:numberpicker/numberpicker.dart';
 import 'package:intl/intl.dart';
 import 'package:omni_datetime_picker/omni_datetime_picker.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:path/path.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:untitled/Auth/loginScreen.dart';
 import 'package:untitled/screens/mainscreen.dart';
 
@@ -17,8 +20,10 @@ import '../../services/dio_introcepter.dart';
 
 class HomeProvider extends ChangeNotifier {
   final AuthService _authService = AuthService();
+  final supabase = Supabase.instance.client;
   List<dynamic> _data = [];
   List<dynamic> get data => _data;
+  File? profileImage;
   // String? _userId;
   // String? get userId=>_userId;
   // String? _token;
@@ -65,14 +70,8 @@ class HomeProvider extends ChangeNotifier {
   static final HomeProvider _instance = HomeProvider();
   static HomeProvider get instance => _instance;
 
-  Future<bool> login(
-      String username,
-      String password,
-      ) async {
-    final response = await _authService.login(
-      username,
-      password,
-    );
+  Future<bool> login(String username, String password) async {
+    final response = await _authService.login(username, password);
 
     debugPrint("After calling auth service ");
     debugPrint(response.toString());
@@ -88,73 +87,12 @@ class HomeProvider extends ChangeNotifier {
 
     return true;
   }
-  // void login(String username,String password,context) async{
-  //   http.Response response =await http.post(Uri.parse("https://dummyjson.com/auth/login"),
-  //       headers: {'content-type':'application/json'},
-  //       body: jsonEncode({
-  //         'username':username,
-  //         'password':password,
-  //
-  //       })
-  //   );
-  //   if(response.statusCode==200||response.statusCode==201){
-  //     final data=jsonDecode(response.body);
-  //     _accessToken=data['accessToken'];
-  //     setSession(_accessToken!);
-  //     Navigator.push(context, MaterialPageRoute(builder: (context)=>Mainscreen()));
-  //
-  //   }else{
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(
-  //             backgroundColor: Colors.white,
-  //             behavior: SnackBarBehavior.floating,
-  //             margin: EdgeInsets.only(bottom: MediaQuery.of(context).size.height - 110,left: 16,right: 16),
-  //             shape: RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.circular(15)),
-  //             content: Row(
-  //               children: [
-  //                 Icon(Icons.check_circle, color: Color(0xFF84C5A5)),
-  //                 SizedBox(width: 10),
-  //                 Text('Don\'t use my app',style: TextStyle(color:Colors.black)),
-  //               ],
-  //             )
-  //         ),
-  //     );
-  //   }
-  //   notifyListeners();
-  //   print(username);
-  //   print(password);
-  //   print(response.statusCode);
-  //   print(_accessToken);
-  // }
 
-  // void login(String username, String password, context) async {
-  //   final response = await http.post(Uri.parse('https://dummyjson.com/auth/login'),
-  //     headers: {'Content-Type': 'application/json'},
-  //     body: jsonEncode({
-  //       "username": username,
-  //       "password": password,
-  //     }),
-  //   );
-  //   if (response.statusCode == 200) {
-  //
-  //     Navigator.push(context, MaterialPageRoute(builder: (context)=> Mainscreen())
-  //     );
-  //   }
-  //   print(response.statusCode);
-  //   print(username);
-  //   print(password);
-  //   print(response.body);
-  //   notifyListeners();
-  // }
   Future<void> fetchProfile() async {
     _dataa = await _authService.fetchProfile();
     notifyListeners();
   }
-  // Future<void> setSession(String accessToken) async {
-  //   await storage.write(key: "accessToken", value: accessToken);
-  //
-  //   notifyListeners();
-  // }
+
   Future<void> loadSession() async {
     _accessToken = await _authService.getAccessToken();
     _refreshToken = await _authService.getRefreshToken();
@@ -174,58 +112,79 @@ class HomeProvider extends ChangeNotifier {
   Future<bool> isLoggedIn() async {
     return await _authService.isLoggedIn();
   }
+
   void toast() {
     Fluttertoast.showToast(msg: 'Task created Successfully');
   }
-  Uint8List? profileImage;
-  Future<Uint8List?> pickImage(ImageSource source) async {
-    final ImagePicker picker = ImagePicker();
-    final XFile? file = await picker.pickImage(source: source);
-    if (file != null) {
-      return await file.readAsBytes();
-    }
-    return null;
-  }
+
+  //  Uint8List? profileImage;
+  //   Future<Uint8List?> pickImage(ImageSource source) async {
+  //     final ImagePicker picker = ImagePicker();
+  //     final XFile? file = await picker.pickImage(source: source);
+  //     if (file != null) {
+  //       return await file.readAsBytes();
+  //     }
+  //     return null;
+  //   }
+  //
+  //   Future<void> selectImage() async {
+  //     profileImage = await pickImage(ImageSource.gallery);
+  //     notifyListeners();
+  //   }
 
   Future<void> selectImage() async {
-    profileImage = await pickImage(ImageSource.gallery);
+    final picker = ImagePicker();
+    final picKedFile = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 70,
+    );
+    if (picKedFile == null) return;
+    profileImage = File(picKedFile.path);
     notifyListeners();
+    await uploadImage();
   }
 
-  // List<dynamic> get todayHabits {
-  //   final now = DateTime.now();
-  //
-  //   return _data.where((task) {
-  //     String? date = task['date'];
-  //
-  //     if (date == null || date.isEmpty) {
-  //       return false;
-  //     }
-  //
-  //     try {
-  //       List<String> parts = date.split('/');
-  //
-  //       if (parts.length != 3) {
-  //         return false;
-  //       }
-  //
-  //       int day = int.parse(parts[0]);
-  //       int month = int.parse(parts[1]);
-  //       int year = int.parse(parts[2]);
-  //
-  //       return day == now.day &&
-  //           month == now.month &&
-  //           year == now.year;
-  //     } catch (e) {
-  //       return false;
-  //     }
-  //   }).toList();
-  // }
+  Future<void> uploadImage() async {
+    try {
+      final user = supabase.auth.currentUser;
 
-  // void toggleTask(Map<String>,dynamic) {
-  //   task['isCompleted']=!(task['isCompleted']?? false);
-  //   notifyListeners();
-  // }
+      print("Current User: ${user?.id}");
+
+      if (user == null || profileImage == null) return;
+
+      final filePath = "images/${user.id}${extension(profileImage!.path)}";
+
+      print("User: ${supabase.auth.currentUser}");
+      print("Session: ${supabase.auth.currentSession}");
+      print("Path: $filePath");
+
+      await supabase.storage.from("profile_pic").remove([filePath]);
+
+      print("Old image deleted");
+
+      await supabase.storage
+          .from("profile_pic")
+          .upload(filePath, profileImage!);
+
+      print("Image uploaded");
+
+      final imageUrl = supabase.storage
+          .from("profile_pic")
+          .getPublicUrl(filePath);
+
+      await supabase
+          .from("users")
+          .update({"profile": imageUrl})
+          .eq("id", user.id);
+
+      print("Database updated");
+
+      await getUserData();
+    } catch (e) {
+      print("ERROR: $e");
+    }
+  }
+
   Future<void> pickTime(BuildContext context) async {
     TimeOfDay? picked = await showTimePicker(
       context: context,
@@ -290,7 +249,6 @@ class HomeProvider extends ChangeNotifier {
   HomeProvider() {
     _foundTasks = List.from(data);
   }
-
 
   void runFilter(String enteredKeyword) {
     if (enteredKeyword.trim().isEmpty) {
@@ -458,7 +416,9 @@ class HomeProvider extends ChangeNotifier {
     String endTime,
   ) async {
     http.Response response = await http.put(
-      Uri.parse('https://6a34f1e68248ee962fa5d77c.mockapi.io/api/jyoti/todo/$id',),
+      Uri.parse(
+        'https://6a34f1e68248ee962fa5d77c.mockapi.io/api/jyoti/todo/$id',
+      ),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'title': title,
@@ -483,20 +443,37 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // static final SessionController _instance=SessionController();
-  // static SessionController get instance =>_instance;
+  Future<void> getUserData() async {
+    final user = supabase.auth.currentUser;
+
+    print("Current User: ${user?.id}");
+
+    if (user == null) return;
+
+    final data = await supabase
+        .from('users')
+        .select('name, email, profile')
+        .eq('id', user.id)
+        .single();
+
+    print("Fetched Data: $data");
+
+    _dataa = data;
+
+    notifyListeners();
+  }
+
+  // Future<String?> getUserRole() async {
+  //   final user = supabase.auth.currentUser;
   //
-  // String? userId;
-  // String? token;
-  // DateTime? expiryData;
+  //   if (user == null) return null;
   //
-  // void setSession(String userId,String token,DateTime expiryData) async {
-  //   this.userId;
-  //   this. token;
-  //   this.expiryData;
+  //   final data = await supabase
+  //       .from('users')
+  //       .select('role')
+  //       .eq('id', user.id)
+  //       .single();
   //
-  //   const storage = FlutterSecureStorage();
-  //   await storage.write(key: 'userId', value: userId);
-  //   await storage.write(key: 'expiryData', value: expiryData.toIso8601String());
+  //   return data['role'];
   // }
 }

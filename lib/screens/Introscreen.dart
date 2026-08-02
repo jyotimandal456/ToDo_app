@@ -37,7 +37,7 @@ class _HomescreenState extends State<Homescreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => AdminDashboardscreen(),
+          builder: (_) => Mainscreen(),
         ),
       );
     } else {
