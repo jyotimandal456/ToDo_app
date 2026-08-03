@@ -1,75 +1,68 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:untitled/AdminScreens/Admin_DashboardScreen.dart';
 import 'package:untitled/Auth/LoginScreen.dart';
 import 'package:untitled/screens/mainscreen.dart';
-
-import '../../AdminScreens/Admin_DashboardScreen.dart';
 
 class SupabaseProvider extends ChangeNotifier {
   final SupabaseClient supabase = Supabase.instance.client;
 
-  TextEditingController emailController = TextEditingController();
-  TextEditingController passwordController = TextEditingController();
-  TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController nameController = TextEditingController();
+
   bool isLoading = false;
-  String _role = '';
+  Map<String, dynamic> _userData = {};
+
+  Map<String, dynamic> get userData => _userData;
+
+  String _role = "";
   String get role => _role;
 
+  Uint8List? _img;
+  Uint8List? get img => _img;
+
+  String? _image;
+  String? get image => _image;
+
+  User? get currentUser => supabase.auth.currentUser;
+
+  bool get isLoggedIn => currentUser != null;
+
+  Future<int?>getUserRole()async{
+    final user = supabase.auth.currentUser;
+    if(user==null) return null;
+    final data=await supabase.from('users').select('role_id').eq('id',user.id).single();
+    return data['role_id']as int?;
+  }
   Future<void> login(BuildContext context) async {
     try {
       isLoading = true;
       notifyListeners();
-
 
       final result = await supabase.auth.signInWithPassword(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
       );
 
-      final user = result.user;
-
-      if (user == null) {
+      if (result.user == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Login failed")),
+        );
         return;
       }
 
-      debugPrint("UID : ${user.id}");
-      debugPrint("Email : ${user.email}");
+      final int? role = await getUserRole();
 
-      /// Get user record
-      final userData = await supabase
-          .from("users")
-          .select()
-          .eq("id", user.id)
-          .single();
+      debugPrint("Role ID: $role");
 
-      debugPrint("User Data : $userData");
+      if (!context.mounted) return;
 
-      final int roleId = userData["role_id"];
-
-      /// Get role name
-      final roleData = await supabase
-          .from("roles")
-          .select()
-          .eq("id", roleId)
-          .single();
-
-      debugPrint("Role Data : $roleData");
-      print("Role ID: $roleId");
-      _role = roleData["roles_name"];
-
-      debugPrint("Role Name : $_role");
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Login Successful"),
-          backgroundColor: Colors.green,
-        ),
-      );
-
-      emailController.clear();
-      passwordController.clear();
-
-      if (_role.toLowerCase() == "admin") {
+      if (role == 1) {
+        debugPrint("Admin Login");
 
         Navigator.pushReplacement(
           context,
@@ -78,34 +71,31 @@ class SupabaseProvider extends ChangeNotifier {
           ),
         );
       } else {
+        debugPrint("User Login");
 
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (_) =>  Mainscreen(),
+            builder: (_) => Mainscreen(),
           ),
         );
       }
     } on AuthException catch (e) {
-      debugPrint("Auth Error : ${e.message}");
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.message)),
       );
     } catch (e) {
-      debugPrint("Login Error : $e");
+      debugPrint(e.toString());
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Something went wrong"),
-        ),
+        SnackBar(content: Text("Something went wrong")),
       );
     } finally {
       isLoading = false;
       notifyListeners();
-
     }
   }
+
 
   Future<void> register(BuildContext context) async {
     try {
@@ -122,11 +112,10 @@ class SupabaseProvider extends ChangeNotifier {
           "id": result.user!.id,
           "name": nameController.text.trim(),
           "email": emailController.text.trim(),
-          "role_id": 2,
         });
 
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             content: Text("Account Created Successfully"),
             backgroundColor: Colors.green,
           ),
@@ -139,14 +128,14 @@ class SupabaseProvider extends ChangeNotifier {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (_) =>  LoginScreen(),
+            builder: (_) => LoginScreen(),
           ),
         );
       }
     } on AuthException catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
     } catch (e) {
       debugPrint(e.toString());
     } finally {
@@ -154,19 +143,24 @@ class SupabaseProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<void> logout(BuildContext context) async {
     try {
       await supabase.auth.signOut();
 
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => LoginScreen()),
-        (route) => false,
+        MaterialPageRoute(
+          builder: (_) => LoginScreen(),
+        ),
+            (route) => false,
       );
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("Logged Out Successfully")));
+      ScaffoldMessenger.of(context).showSnackBar(
+       SnackBar(
+          content: Text("Logged Out Successfully"),
+        ),
+      );
     } on AuthException catch (e) {
       ScaffoldMessenger.of(
         context,
@@ -175,14 +169,91 @@ class SupabaseProvider extends ChangeNotifier {
       debugPrint(e.toString());
     }
   }
+  Future<void> getUserData() async {
+    try {
+      final user = supabase.auth.currentUser;
 
-  User? get currentUser => supabase.auth.currentUser;
-  bool get isLoggedIn => currentUser != null;
+      if (user == null) return;
+
+      final data = await supabase
+          .from("users")
+          .select()
+          .eq("id", user.id)
+          .single();
+
+      _userData = data;
+
+      _image = data["profile"];
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Get User Error: $e");
+    }
+  }
+  Future<Uint8List?> pickImage(ImageSource source) async {
+    final ImagePicker picker = ImagePicker();
+
+    final XFile? file = await picker.pickImage(source: source);
+
+    if (file == null) return null;
+
+    return await file.readAsBytes();
+  }
+
+  Future<void> selectImage() async {
+    final Uint8List? pickedImage = await pickImage(ImageSource.gallery);
+
+    if (pickedImage == null) return;
+
+    _img = pickedImage;
+
+    notifyListeners();
+
+    await uploadImageToSupabase(pickedImage);
+  }
+  Future<void> uploadImageToSupabase(Uint8List imageBytes) async {
+    try {
+      final user = supabase.auth.currentUser;
+
+      if (user == null) return;
+
+      final fileName = "${user.id}.png";
+
+      await supabase.storage
+          .from("profile_pic")
+          .uploadBinary(
+        "images/$fileName",
+        imageBytes,
+        fileOptions: const FileOptions(
+          upsert: true,
+          contentType: "image/png",
+        ),
+      );
+
+      final imageUrl = supabase.storage
+          .from("profile_pic")
+          .getPublicUrl("images/$fileName");
+
+      await supabase.from("users").update({
+        "profile": imageUrl,
+      }).eq("id", user.id);
+
+      _image = imageUrl;
+
+      debugPrint("Image Uploaded Successfully");
+      debugPrint(imageUrl);
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Image Upload Error : $e");
+    }
+  }
 
   @override
   void dispose() {
     emailController.dispose();
     passwordController.dispose();
+    nameController.dispose();
     super.dispose();
   }
 }

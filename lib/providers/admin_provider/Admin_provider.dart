@@ -10,8 +10,8 @@ class AdminProvider extends ChangeNotifier {
       "priority": "High",
       "priorityColor": Colors.red,
       "time": "2h left",
-      // "image":
-      // "https://i.pravatar.cc/150?img=32",
+       "image":
+       "https://i.pravatar.cc/150?img=32",
     },
     {
       "title": "API Integration",
@@ -21,7 +21,7 @@ class AdminProvider extends ChangeNotifier {
       "priority": "Medium",
       "priorityColor": Colors.orange,
       "time": "Done",
-     // "image": "https://i.pravatar.cc/150?img=15",
+      "image": "https://i.pravatar.cc/150?img=15",
     },
     {
       "title": "Testing Dashboard",
@@ -31,7 +31,7 @@ class AdminProvider extends ChangeNotifier {
       "priority": "Low",
       "priorityColor": Colors.green,
       "time": "Tomorrow",
-     // "image": "https://i.pravatar.cc/150?img=10",
+      "image": "https://i.pravatar.cc/150?img=10",
     },
   ];
   final List<Map<String, dynamic>> Items = [

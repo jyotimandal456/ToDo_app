@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:untitled/Auth/LoginScreen.dart';
-import 'package:untitled/Colors/custom_colors.dart';
-import 'package:untitled/providers/userProvider/home_provider.dart';
+import 'package:untitled/providers/admin_provider/supabase_provider.dart';
 
 class ProfileScreen extends StatefulWidget {
-  ProfileScreen({super.key});
+  ProfileScreen({Key? key}) : super(key: key);
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -17,16 +15,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
 
     Future.microtask(() {
-      context.read<HomeProvider>().getUserData();
+      context.read<SupabaseProvider>().getUserData();
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Profile"), centerTitle: true),
-      body: Consumer<HomeProvider>(
+      appBar: AppBar(
+        title: Text("Profile"),
+        centerTitle: true,
+      ),
+      body: Consumer<SupabaseProvider>(
         builder: (context, provider, child) {
+          final user = provider.userData;
+
           return SingleChildScrollView(
             child: Column(
               children: [
@@ -37,12 +40,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     CircleAvatar(
                       radius: 60,
-                      backgroundImage: provider.dataa["profile"] ?? '' != null &&
-                          provider.dataa["profile"].toString().isNotEmpty
-                          ? NetworkImage(provider.dataa["profile"])
+                      backgroundImage: user["profile"] != null &&
+                          user["profile"].toString().isNotEmpty
+                          ? NetworkImage(user["profile"])
                           : null,
-                      child: provider.dataa["profile"] == null ||
-                          provider.dataa["profile"].toString().isEmpty
+                      child: user["profile"] == null ||
+                          user["profile"].toString().isEmpty
                           ? Icon(
                         Icons.person,
                         size: 60,
@@ -60,8 +63,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           color: Colors.white,
                           size: 18,
                         ),
-                        onPressed: () async{
-                           await provider.selectImage();
+                        onPressed: () async {
+                          await provider.selectImage();
+                          await provider.getUserData();
                         },
                       ),
                     ),
@@ -71,65 +75,87 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 SizedBox(height: 20),
 
                 Text(
-                  provider.dataa['name'] ?? "",
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  user["name"] ?? "",
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
 
                 SizedBox(height: 8),
 
                 Text(
-                  provider.dataa['email'] ?? "",
-                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                  user["email"] ?? "",
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.grey,
+                  ),
                 ),
 
                 SizedBox(height: 30),
 
                 Card(
-                  margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  margin: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   child: ListTile(
                     leading: Icon(Icons.person_outline),
                     title: Text("Edit Profile"),
-                    trailing: Icon(Icons.arrow_forward_ios, size: 16),
+                    trailing: Icon(
+                      Icons.arrow_forward_ios,
+                      size: 16,
+                    ),
                     onTap: () {},
                   ),
                 ),
 
                 Card(
-                  margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  margin: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   child: ListTile(
                     leading: Icon(Icons.notifications_outlined),
                     title: Text("Notifications"),
-                    trailing: Icon(Icons.arrow_forward_ios, size: 16),
+                    trailing: Icon(
+                      Icons.arrow_forward_ios,
+                      size: 16,
+                    ),
                     onTap: () {},
                   ),
                 ),
 
                 Card(
-                  margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  margin: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   child: ListTile(
                     leading: Icon(Icons.lock_outline),
                     title: Text("Privacy"),
-                    trailing: Icon(Icons.arrow_forward_ios, size: 16),
+                    trailing: Icon(
+                      Icons.arrow_forward_ios,
+                      size: 16,
+                    ),
                     onTap: () {},
                   ),
                 ),
 
                 Card(
-                  margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  margin: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   child: ListTile(
                     leading: Icon(Icons.logout),
                     title: Text("Logout"),
-                    trailing: Icon(Icons.arrow_forward_ios, size: 16),
+                    trailing: Icon(
+                      Icons.arrow_forward_ios,
+                      size: 16,
+                    ),
                     onTap: () async {
-                      await provider.logout();
-
-                      if (!mounted) return;
-
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(builder: (_) => LoginScreen()),
-                        (route) => false,
-                      );
+                      await provider.logout(context);
                     },
                   ),
                 ),

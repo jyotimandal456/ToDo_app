@@ -49,13 +49,13 @@ class _SignupscreenState extends State<Signupscreen> {
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(20),
               child: Container(
-                padding: const EdgeInsets.all(25),
+                padding:  EdgeInsets.all(25),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(25),
-                  boxShadow: const [
+                  boxShadow:[
                     BoxShadow(
                       blurRadius: 15,
                       spreadRadius: 2,
@@ -65,14 +65,14 @@ class _SignupscreenState extends State<Signupscreen> {
                 ),
                 child: Column(
                   children: [
-                    const Icon(
+                   Icon(
                       Icons.person_add_alt_1,
                       size: 70,
                       color: Color(0xff667eea),
                     ),
-                    const SizedBox(height: 15),
+                   SizedBox(height: 15),
 
-                    const Text(
+                     Text(
                       "Create Account",
                       style: TextStyle(
                         fontSize: 28,
@@ -97,7 +97,7 @@ class _SignupscreenState extends State<Signupscreen> {
                       controller: provider.emailController,
                       decoration: InputDecoration(
                         labelText: "Email",
-                        prefixIcon: const Icon(Icons.email_outlined),
+                        prefixIcon: Icon(Icons.email_outlined),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(15),
                         ),
