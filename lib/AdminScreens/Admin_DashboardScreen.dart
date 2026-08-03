@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:untitled/providers/admin_provider/Admin_provider.dart';
+import 'package:untitled/providers/admin_provider/supabase_provider.dart';
 
 import 'Admin_ProfileScreen.dart';
 
@@ -180,28 +181,44 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding:  EdgeInsets.only(right:3),
-                            child: IconButton(
-                              onPressed: () {
-                                Navigator.push(context, MaterialPageRoute(builder: (context)=>AdminProfileScreen()));
-                              },
-                              icon:  CircleAvatar(
-                                radius: 20,
-                                child: Icon(Icons.person),
+                      Consumer<SupabaseProvider>(
+                        builder: (context, provider, _) {
+                          return Row(
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.only(right: 3),
+                                child: IconButton(
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => AdminProfileScreen(),
+                                      ),
+                                    );
+                                  },
+                                  icon: CircleAvatar(
+                                    radius: 20,
+                                    backgroundImage: provider.userData["profile"] != null &&
+                                        provider.userData["profile"].toString().isNotEmpty
+                                        ? NetworkImage(provider.userData["profile"])
+                                        : null,
+                                    child: provider.userData["profile"] == null ||
+                                        provider.userData["profile"].toString().isEmpty
+                                        ? Icon(Icons.person, size: 40)
+                                        : null,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                          Text(
-                            "Jyoti Mandal",
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                              Text(
+                                provider.userData["name"] ?? "",
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
                       SizedBox(height: 3),
                       // Text(

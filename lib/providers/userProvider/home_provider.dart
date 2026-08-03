@@ -24,10 +24,6 @@ class HomeProvider extends ChangeNotifier {
   List<dynamic> _data = [];
   List<dynamic> get data => _data;
   File? profileImage;
-  // String? _userId;
-  // String? get userId=>_userId;
-  // String? _token;
-  // String? get token=>_token;
   String? _accessToken;
   String? get acessToken => _accessToken;
   String? _refreshToken;
@@ -115,74 +111,6 @@ class HomeProvider extends ChangeNotifier {
 
   void toast() {
     Fluttertoast.showToast(msg: 'Task created Successfully');
-  }
-
-  //  Uint8List? profileImage;
-  //   Future<Uint8List?> pickImage(ImageSource source) async {
-  //     final ImagePicker picker = ImagePicker();
-  //     final XFile? file = await picker.pickImage(source: source);
-  //     if (file != null) {
-  //       return await file.readAsBytes();
-  //     }
-  //     return null;
-  //   }
-  //
-  //   Future<void> selectImage() async {
-  //     profileImage = await pickImage(ImageSource.gallery);
-  //     notifyListeners();
-  //   }
-
-  Future<void> selectImage() async {
-    final picker = ImagePicker();
-    final picKedFile = await picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 70,
-    );
-    if (picKedFile == null) return;
-    profileImage = File(picKedFile.path);
-    notifyListeners();
-    await uploadImage();
-  }
-
-  Future<void> uploadImage() async {
-    try {
-      final user = supabase.auth.currentUser;
-
-      print("Current User: ${user?.id}");
-
-      if (user == null || profileImage == null) return;
-
-      final filePath = "images/${user.id}${extension(profileImage!.path)}";
-
-      print("User: ${supabase.auth.currentUser}");
-      print("Session: ${supabase.auth.currentSession}");
-      print("Path: $filePath");
-
-      await supabase.storage.from("profile_pic").remove([filePath]);
-
-      print("Old image deleted");
-
-      await supabase.storage
-          .from("profile_pic")
-          .upload(filePath, profileImage!);
-
-      print("Image uploaded");
-
-      final imageUrl = supabase.storage
-          .from("profile_pic")
-          .getPublicUrl(filePath);
-
-      await supabase
-          .from("users")
-          .update({"profile": imageUrl})
-          .eq("id", user.id);
-
-      print("Database updated");
-
-      await getUserData();
-    } catch (e) {
-      print("ERROR: $e");
-    }
   }
 
   Future<void> pickTime(BuildContext context) async {
@@ -443,25 +371,25 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> getUserData() async {
-    final user = supabase.auth.currentUser;
-
-    print("Current User: ${user?.id}");
-
-    if (user == null) return;
-
-    final data = await supabase
-        .from('users')
-        .select('name, email, profile')
-        .eq('id', user.id)
-        .single();
-
-    print("Fetched Data: $data");
-
-    _dataa = data;
-
-    notifyListeners();
-  }
+  // Future<void> getUserData() async {
+  //   final user = supabase.auth.currentUser;
+  //
+  //   print("Current User: ${user?.id}");
+  //
+  //   if (user == null) return;
+  //
+  //   final data = await supabase
+  //       .from('users')
+  //       .select('name, email, profile')
+  //       .eq('id', user.id)
+  //       .single();
+  //
+  //   print("Fetched Data: $data");
+  //
+  //   _dataa = data;
+  //
+  //   notifyListeners();
+  // }
 
   // Future<String?> getUserRole() async {
   //   final user = supabase.auth.currentUser;

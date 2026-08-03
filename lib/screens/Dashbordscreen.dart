@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:provider/provider.dart';
 import 'package:untitled/Colors/custom_colors.dart';
+import 'package:untitled/providers/admin_provider/supabase_provider.dart';
 import 'package:untitled/providers/userProvider/home_provider.dart';
 import 'package:untitled/screens/Introscreen.dart';
 import 'package:untitled/screens/profile_screen.dart';
@@ -53,7 +54,7 @@ class _DashbordscreenState extends State<Dashbordscreen> {
             },
           ),
           SizedBox(width:15),
-          Consumer<HomeProvider>(builder: (context,provider,_){
+          Consumer<SupabaseProvider>(builder: (context,provider,_){
             return  Padding(
               padding:EdgeInsetsGeometry.only(right: 15),
               child:GestureDetector(
@@ -63,13 +64,13 @@ class _DashbordscreenState extends State<Dashbordscreen> {
                 },
 
                 child:CircleAvatar(
-                  radius: 20,
-                  backgroundImage: provider.dataa["profile"] != null &&
-                      provider.dataa["profile"].toString().isNotEmpty
-                      ? NetworkImage(provider.dataa["profile"])
+                  radius:20,
+                  backgroundImage: provider.userData["profile"] != null &&
+                      provider.userData["profile"].toString().isNotEmpty
+                      ? NetworkImage(provider.userData["profile"])
                       : null,
-                  child: provider.dataa["profile"] == null ||
-                      provider.dataa["profile"].toString().isEmpty
+                  child: provider.userData["profile"] == null ||
+                      provider.userData["profile"].toString().isEmpty
                       ? Icon(
                     Icons.person,
                     size: 40,
