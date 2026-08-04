@@ -7,11 +7,9 @@ import 'Admin_ProfileScreen.dart';
 
 class AdminDashboardscreen extends StatefulWidget {
   const AdminDashboardscreen({super.key});
-
   @override
   State<AdminDashboardscreen> createState() => _AdminDashboardscreenState();
 }
-
 class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
   Widget itemsCard({
     required IconData icon,
@@ -39,7 +37,6 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
             backgroundColor: color.withOpacity(.15),
             child: Icon(icon, color: color),
           ),
-
           Spacer(),
 
           Text(
@@ -70,13 +67,6 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundImage: NetworkImage(task["image"] ?? ''),
-          ),
-
-          SizedBox(width: 12),
-
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,27 +76,10 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
 
-                SizedBox(height: 4),
-
-                Text(task["employee"], style: TextStyle(color: Colors.grey)),
-
                 SizedBox(height: 8),
-
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: task["statusColor"].withOpacity(.15),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    task["status"],
-                    style: TextStyle(
-                      color: task["statusColor"],
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
+                Text(task["discription"], style: TextStyle(color: Colors.grey)),
+                SizedBox(height: 4),
+                Text(task["employee"], style: TextStyle(color: Colors.grey)),
               ],
             ),
           ),
@@ -114,6 +87,11 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
+              Text(
+                task["Due date"] ?? '',
+                style: TextStyle(color: Colors.grey, fontSize: 12),
+              ),
+              SizedBox(height: 10),
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -123,19 +101,29 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
                 child: Text(
                   task["priority"],
                   style: TextStyle(
-                    color: task["priorityColor"],
+                    color: task["priorityColor"] ?? '',
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
                   ),
                 ),
               ),
-
-              SizedBox(height: 30),
-
-              Text(
-                task["time"],
-                style: TextStyle(color: Colors.grey, fontSize: 12),
+              SizedBox(height: 10),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: task["statusColor"].withOpacity(.15),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  task["status"] ?? '',
+                  style: TextStyle(
+                    color: task["statusColor"],
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
               ),
+
             ],
           ),
         ],
@@ -147,27 +135,17 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Color(0xffF6F7FB),
-
-      // floatingActionButton: FloatingActionButton.extended(
-      //   onPressed: () {},
-      //   // backgroundColor: Colors.indigo,
-      //   icon: Icon(Icons.add),
-      //   label: Text("Assign Task"),
-      // ),
-
       body: Consumer<AdminProvider>(
         builder: (context, provider, child) {
           return CustomScrollView(
             slivers: [
               SliverAppBar(
-                expandedHeight: 150,
+                expandedHeight: 120,
                 pinned: true,
                 floating: false,
                 elevation: 0,
 
                 // backgroundColor: Colors.indigo,
-                leading: IconButton(onPressed: () {}, icon: Icon(Icons.menu)),
-
                 actions: [
                   IconButton(
                     onPressed: () {},
@@ -176,7 +154,7 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
                 ],
 
                 flexibleSpace: FlexibleSpaceBar(
-                  titlePadding: EdgeInsets.only(left: 20, bottom: 18),
+                  titlePadding: EdgeInsets.only(left: 5, bottom: 10),
                   title: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,7 +175,7 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
                                     );
                                   },
                                   icon: CircleAvatar(
-                                    radius: 20,
+                                    radius: 15,
                                     backgroundImage: provider.userData["profile"] != null &&
                                         provider.userData["profile"].toString().isNotEmpty
                                         ? NetworkImage(provider.userData["profile"])
@@ -209,13 +187,25 @@ class _AdminDashboardscreenState extends State<AdminDashboardscreen> {
                                   ),
                                 ),
                               ),
-                              Text(
-                                provider.userData["name"] ?? "",
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                              Column(
+                                children: [
+                                  Text(
+                                    'Hello Admin',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w300,
+                                    ),
+                                  ),
+                                  Text(
+                                    provider.userData["name"] ?? "",
+                                    style: TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
                               ),
+
                             ],
                           );
                         },

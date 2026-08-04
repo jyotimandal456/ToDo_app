@@ -4,34 +4,34 @@ class AdminProvider extends ChangeNotifier {
   List<Map<String, dynamic>> recentTasks = [
     {
       "title": "Finalize UI Mockups",
+      "discription":'this is demo1',
       "employee": "Prasuna Dahal",
       "status": "In Progress",
       "statusColor": Colors.blue,
       "priority": "High",
       "priorityColor": Colors.red,
-      "time": "2h left",
-       "image":
-       "https://i.pravatar.cc/150?img=32",
+      "Due date": "2h left",
+
     },
     {
       "title": "API Integration",
+      "discription":'this is demo2',
       "employee": "Jyoti M",
       "status": "Completed",
       "statusColor": Colors.green,
       "priority": "Medium",
       "priorityColor": Colors.orange,
-      "time": "Done",
-      "image": "https://i.pravatar.cc/150?img=15",
+      "Due date": "Done",
     },
     {
       "title": "Testing Dashboard",
+      "discription":'this is demo3',
       "employee": "Priya Jha",
       "status": "Pending",
       "statusColor": Colors.orange,
       "priority": "Low",
       "priorityColor": Colors.green,
       "time": "Tomorrow",
-      "image": "https://i.pravatar.cc/150?img=10",
     },
   ];
   final List<Map<String, dynamic>> Items = [
