@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:untitled/AdminScreens/Admin_DashboardScreen.dart';
+import 'package:untitled/AdminScreens/Admin_Mainscreen.dart';
 import 'package:untitled/Auth/LoginScreen.dart';
 import 'package:untitled/screens/mainscreen.dart';
 
@@ -67,7 +68,7 @@ class SupabaseProvider extends ChangeNotifier {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (_) => AdminDashboardscreen(),
+            builder: (_) => AdminMainscreen(),
           ),
         );
       } else {
@@ -75,6 +76,7 @@ class SupabaseProvider extends ChangeNotifier {
 
         Navigator.pushReplacement(
           context,
+
           MaterialPageRoute(
             builder: (_) => Mainscreen(),
           ),
@@ -169,7 +171,47 @@ class SupabaseProvider extends ChangeNotifier {
       debugPrint(e.toString());
     }
   }
-  Future<void> getUserData() async {
+  Future<void> checkUserSession(BuildContext context) async {
+    try {
+      final user = supabase.auth.currentUser;
+
+      if (user == null) {
+        if (!context.mounted) return;
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => LoginScreen(),
+          ),
+        );
+        return;
+      }
+
+      final int? role = await getUserRole();
+
+      debugPrint("Session Role: $role");
+
+      if (!context.mounted) return;
+
+      if (role == 1) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => AdminMainscreen(),
+          ),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => Mainscreen(),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint("Session Error: $e");
+    }
+  }  Future<void> getUserData() async {
     try {
       final user = supabase.auth.currentUser;
 

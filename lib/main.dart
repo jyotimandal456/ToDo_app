@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:untitled/AdminScreens/Admin_DashboardScreen.dart';
+import 'package:untitled/providers/admin_provider/AdminTaskProvider.dart';
 import 'package:untitled/providers/admin_provider/Admin_provider.dart';
 import 'package:untitled/providers/admin_provider/supabase_provider.dart';
 import 'package:untitled/providers/userProvider/home_provider.dart';
@@ -25,6 +26,8 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => AdminProvider()),
         ChangeNotifierProvider(create: (_) => HomeProvider()),
         ChangeNotifierProvider(create: (_)=>SupabaseProvider()),
+        ChangeNotifierProvider(create: (_)=>AdminTaskProvider()),
+
       ],
       child: MyApp(),
     ),

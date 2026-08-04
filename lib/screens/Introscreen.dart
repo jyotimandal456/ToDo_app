@@ -9,63 +9,41 @@ import 'package:untitled/screens/Dashbordscreen.dart';
 import 'package:untitled/Auth/loginScreen.dart';
 import 'package:untitled/screens/mainscreen.dart';
 
+import '../providers/admin_provider/supabase_provider.dart';
+
 class Homescreen extends StatefulWidget {
   const Homescreen({super.key});
 
   @override
   State<Homescreen> createState() => _HomescreenState();
 }
+
 class _HomescreenState extends State<Homescreen> {
+
   @override
   void initState() {
     super.initState();
-    checkSession();
-  }
+    Future.delayed(Duration(seconds: 2), () {
+      if (!mounted) return;
 
-
-  Future<void> checkSession() async {
-    await Future.delayed(const Duration(seconds: 2));
-
-    if (!mounted) return;
-
-    final user = Supabase.instance.client.auth.currentUser;
-
-    if (user != null) {
-      debugPrint("User Logged In");
-      debugPrint("Email: ${user.email}");
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => Mainscreen(),
-        ),
-      );
-    } else {
-      debugPrint("No User Logged In");
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) =>  LoginScreen(),
-        ),
-      );
-    }
+      context.read<SupabaseProvider>().checkUserSession(context);
+    });
   }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor:  Color(0xFFF2E7F5),
+      backgroundColor: Color(0xFFF2E7F5),
       body: Container(
-        decoration:  BoxDecoration(
+        decoration: BoxDecoration(
           image: DecorationImage(
             image: AssetImage('assets/img8.jpeg'),
             fit: BoxFit.cover,
           ),
         ),
-        padding:  EdgeInsets.symmetric(vertical: 16,horizontal: 16),
+        padding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
         child: SafeArea(
           child: Column(
-            mainAxisAlignment:MainAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               // SizedBox(height: 20),
               Text(
@@ -76,29 +54,24 @@ class _HomescreenState extends State<Homescreen> {
                   color: Colors.black,
                 ),
               ),
-              SizedBox(height:600),
+              SizedBox(height: 600),
               Container(
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor:  CustomColors.surface(context),
+                    backgroundColor: CustomColors.surface(context),
                     foregroundColor: CustomColors.text(context),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
                     ),
-                    padding: EdgeInsets.symmetric(
-                      vertical: 15,
-                    ),
+                    padding: EdgeInsets.symmetric(vertical: 15),
                   ),
                   onPressed: () {
-                   // Navigator.push(context,MaterialPageRoute(builder:(_)=>Mainscreen()));
+                    // Navigator.push(context,MaterialPageRoute(builder:(_)=>Mainscreen()));
                   },
-                  child:  Text(
+                  child: Text(
                     "Explore",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

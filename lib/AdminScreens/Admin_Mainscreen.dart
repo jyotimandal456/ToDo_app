@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:untitled/AdminScreens/Admin_AddTAsk.dart';
 import 'package:untitled/AdminScreens/Admin_DashboardScreen.dart';
 import 'package:untitled/AdminScreens/Admin_activityScreen.dart';
 
@@ -49,7 +50,7 @@ class _AdminMainscreenState extends State<AdminMainscreen> {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => TaskScreen(editIndex: null)),
+              MaterialPageRoute(builder: (_) => AdminAddTask()),
             );
           },
           child: Icon(
