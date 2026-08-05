@@ -163,29 +163,29 @@ class AdminAddTask extends StatelessWidget {
 
             SizedBox(height: 25),
 
-            Text(
-              "Category",
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-
-            SizedBox(height: 8),
-
-            DropdownButtonFormField<String>(
-              value: provider.selectedCategory,
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              items: provider.categories
-                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                  .toList(),
-              onChanged: provider.changeCategory,
-            ),
-
-            SizedBox(height: 25),
+            // Text(
+            //   "Category",
+            //   style: TextStyle(fontWeight: FontWeight.w600),
+            // ),
+            //
+            // SizedBox(height: 8),
+            //
+            // DropdownButtonFormField<String>(
+            //   value: provider.selectedCategory,
+            //   decoration: InputDecoration(
+            //     filled: true,
+            //     fillColor: Colors.white,
+            //     border: OutlineInputBorder(
+            //       borderRadius: BorderRadius.circular(16),
+            //     ),
+            //   ),
+            //   items: provider.categories
+            //       .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+            //       .toList(),
+            //   onChanged: provider.changeCategory,
+            // ),
+            //
+            // SizedBox(height: 25),
 
             Text("Due Date", style: TextStyle(fontWeight: FontWeight.w600)),
 
@@ -231,10 +231,13 @@ class AdminAddTask extends StatelessWidget {
                         borderRadius: BorderRadius.circular(30),
                       ),
                     ),
-                    onPressed: () {
+                    onPressed: () async {
+                      await context.read<AdminTaskProvider>().assignTask(context);
+                      Navigator.pop(context);
                     },
-                    icon: Icon(Icons.add),
-                    label: Text("Asign"),
+                    icon: Icon(Icons.add,color: Colors.white,),
+                    label: Text("Asign",
+                    style: TextStyle(color: Colors.white),),
                   ),
                 ),
 

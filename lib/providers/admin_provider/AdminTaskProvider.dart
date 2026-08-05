@@ -32,9 +32,8 @@ class AdminTaskProvider extends ChangeNotifier {
         'description': descriptionController.text.trim(),
         'assigned_to': selectedEmployee,
         "status": selectedStatus,
-        "category": selectedCategory,
+        "priority": selectedPriority,
         "due_date": selectedDate?.toIso8601String(),
-        "created_by": user?.id,
       });
       await fetchTasks();
       titleController.clear();
@@ -42,7 +41,6 @@ class AdminTaskProvider extends ChangeNotifier {
       selectedEmployee = null;
       selectedPriority = "Medium";
       selectedStatus = "Pending";
-      selectedCategory = "Development";
       selectedDate = null;
       ScaffoldMessenger.of(
         context,
@@ -57,7 +55,9 @@ class AdminTaskProvider extends ChangeNotifier {
 
   Future<void> fetchTasks() async {
     try {
-      final data = await supabase.from("tasks").select()
+      final data = await supabase
+          .from("tasks")
+          .select()
           .order("created_at", ascending: false);
       taskList = List<Map<String, dynamic>>.from(data);
 
