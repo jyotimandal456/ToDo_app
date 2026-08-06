@@ -17,15 +17,11 @@ class SupabaseProvider extends ChangeNotifier {
 
   bool isLoading = false;
   Map<String, dynamic> _userData = {};
-
   Map<String, dynamic> get userData => _userData;
-
   String _role = "";
   String get role => _role;
-
   Uint8List? _img;
   Uint8List? get img => _img;
-
   String? _image;
   String? get image => _image;
 
