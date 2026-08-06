@@ -95,11 +95,6 @@ class AdminTaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void changeCategory(String? value) {
-    selectedCategory = value!;
-    notifyListeners();
-  }
-
   Future<void> pickDate(BuildContext context) async {
     DateTime? picked = await showDatePicker(
       context: context,

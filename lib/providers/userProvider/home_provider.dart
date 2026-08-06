@@ -19,6 +19,40 @@ import 'package:untitled/screens/mainscreen.dart';
 import '../../services/dio_introcepter.dart';
 
 class HomeProvider extends ChangeNotifier {
+
+  List<Map<String, dynamic>> recentTasks = [
+    {
+      "title": "Finalize UI Mockups",
+      "discription":'this is demo1',
+      "employee": "Prasuna Dahal",
+      "status": "In Progress",
+      "statusColor": Colors.blue,
+      "priority": "High",
+      "priorityColor": Colors.red,
+      "Due date": "2h left",
+
+    },
+    {
+      "title": "API Integration",
+      "discription":'this is demo2',
+      "employee": "Jyoti M",
+      "status": "Completed",
+      "statusColor": Colors.green,
+      "priority": "Medium",
+      "priorityColor": Colors.orange,
+      "Due date": "Done",
+    },
+    {
+      "title": "Testing Dashboard",
+      "discription":'this is demo3',
+      "employee": "Priya Jha",
+      "status": "Pending",
+      "statusColor": Colors.orange,
+      "priority": "Low",
+      "priorityColor": Colors.green,
+      "time": "Tomorrow",
+    },
+  ];
   final AuthService _authService = AuthService();
   final supabase = Supabase.instance.client;
   List<dynamic> _data = [];
@@ -171,7 +205,6 @@ class HomeProvider extends ChangeNotifier {
     },
   ];
   List<dynamic> _foundTasks = [];
-
   List<dynamic> get foundTasks => _foundTasks;
 
   HomeProvider() {
@@ -218,25 +251,6 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // void editHabit(int index,
-  //     String title,
-  //     String description,
-  //     String date,
-  //     String time,
-  //     String category,
-  //     ) {
-  //   _data[index] = {
-  //     "title": title,
-  //     "description": description,
-  //     "date": date,
-  //     "time": time,
-  //     "category":category,
-  //   };
-  //
-  //   runFilter('');
-  //   notifyListeners();
-  // }
-
   void clearControllers() {
     controller.clear();
     descriptionController.clear();
@@ -281,7 +295,6 @@ class HomeProvider extends ChangeNotifier {
         "title": controller.text.trim(),
         "description": descriptionController.text.trim(),
         "date": datecontroller.text.trim(),
-        // "time": timecontroller.text.trim(),
         "startTime": startTimecontroller.text.trim(),
         "endTime": endTimecontroller.text.trim(),
         "category": selectedCategory,
@@ -289,30 +302,6 @@ class HomeProvider extends ChangeNotifier {
     );
     if (response.statusCode == 200) {
       print('response.statuscode');
-      // _data.add(jsonDecode(response.body));
-      // _foundTasks=List.from(_data);
-      //  ScaffoldMessenger.of(context).showSnackBar(
-      //    SnackBar(
-      //      padding: EdgeInsets.symmetric(
-      //        horizontal: 10,
-      //        vertical: 10,
-      //      ),
-      //      backgroundColor: CustomColors.surface(context),
-      //      content: Row(
-      //        children: [
-      //          Icon(Icons.thumb_up, color: Colors.blue),
-      //          SizedBox(width: 10),
-      //          Expanded(
-      //            child: Text('Task Created Successfully',
-      //              style: TextStyle(
-      //                color:CustomColors.text(context),
-      //              ),
-      //            ),
-      //          ),
-      //        ],
-      //      ),
-      //    ),
-      //  );
       notifyListeners();
     }
   }
@@ -370,38 +359,17 @@ class HomeProvider extends ChangeNotifier {
     _selectedCategory = category;
     notifyListeners();
   }
+  Future<void> fetchAssignedTasks(String employee) async {
+    try {
+      final data = await supabase
+          .from("tasks")
+          .select()
+          .eq("assigned_to", employee)
+          .order("due_date");
+      _foundTasks = List<Map<String, dynamic>>.from(data);
 
-  // Future<void> getUserData() async {
-  //   final user = supabase.auth.currentUser;
-  //
-  //   print("Current User: ${user?.id}");
-  //
-  //   if (user == null) return;
-  //
-  //   final data = await supabase
-  //       .from('users')
-  //       .select('name, email, profile')
-  //       .eq('id', user.id)
-  //       .single();
-  //
-  //   print("Fetched Data: $data");
-  //
-  //   _dataa = data;
-  //
-  //   notifyListeners();
-  // }
-
-  // Future<String?> getUserRole() async {
-  //   final user = supabase.auth.currentUser;
-  //
-  //   if (user == null) return null;
-  //
-  //   final data = await supabase
-  //       .from('users')
-  //       .select('role')
-  //       .eq('id', user.id)
-  //       .single();
-  //
-  //   return data['role'];
-  // }
-}
+      notifyListeners();
+    } catch (e) {
+      debugPrint(e.toString());
+    }
+  }}

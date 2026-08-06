@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:untitled/Colors/custom_colors.dart';
 import 'package:untitled/providers/admin_provider/supabase_provider.dart';
@@ -19,12 +20,24 @@ class Dashbordscreen extends StatefulWidget {
 }
 
 class _DashbordscreenState extends State<Dashbordscreen> {
- @override
+  @override
   void initState() {
-    final HomeProvider hp=Provider.of<HomeProvider>(context,listen: false);
     super.initState();
-    hp.getData();
- }
+
+    Future.microtask(() async {
+      final homeProvider = context.read<HomeProvider>();
+      final authProvider = context.read<SupabaseProvider>();
+
+      await homeProvider.getData();
+      await authProvider.getUserData();
+
+      final employeeName = authProvider.userData["name"];
+
+      if (employeeName != null) {
+        await homeProvider.fetchAssignedTasks(employeeName);
+      }
+    });
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -152,9 +165,9 @@ class _DashbordscreenState extends State<Dashbordscreen> {
                                     // await provider.updateData(task['id']);
                                   provider.controller.text = task['title']?.toString() ?? '';
                                   provider.descriptionController.text = task['description']?.toString() ?? '';
-                                  provider.datecontroller.text = task['date']?.toString() ?? '';
-                                  provider.startTimecontroller.text = task['startTime']?.toString() ?? '';
-                                  provider.endTimecontroller.text = task['endTime']?.toString() ?? '';
+                                  provider.datecontroller.text = task['due_date']?.toString() ?? '';
+                                  provider.startTimecontroller.text = task['priority']?.toString() ?? '';
+                                  provider.endTimecontroller.text = task['status']?.toString() ?? '';
                                   Navigator.push(context, MaterialPageRoute(builder: (context) => TaskScreen(editIndex: index,taskId:task['id']),
 
                                     ),
@@ -202,48 +215,59 @@ class _DashbordscreenState extends State<Dashbordscreen> {
                             color: CustomColors.surface(context),
                             child:ListTile(
                               isThreeLine: true,
-                              title: Text(provider.foundTasks[index]['title']?.toString() ?? '',
-                              ),
-                              subtitle: Column(
+                              title: Text(provider.foundTasks[index]['title']?.toString() ?? '',),
+                              subtitle:   Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Row(
-                                    children: [
-                                      Icon(Icons.access_time, size: 14),
-                                      SizedBox(width: 4),
-                                      Expanded(
-                                        child: Text(
-                                          '${provider.foundTasks[index]['startTime'] ?? ''} - ${provider.foundTasks[index]['endTime'] ?? ''}',
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.blueGrey,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                  Text(provider.foundTasks[index]['description']?.toString() ?? ''),
+                                  SizedBox(height: 20,),
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.indigo.withOpacity(.25),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(provider.foundTasks[index]['status']?.toString() ?? '',
+                                    style: TextStyle(color:Colors.deepPurple),),
                                   ),
-                                  SizedBox(height: 4),
-                                  Text(provider.foundTasks[index]['description']?.toString() ?? '',
-                                  ),
+
                                 ],
                               ),
-                              trailing: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: CustomColors.shadow(context),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(provider.foundTasks[index]['category']?.toString() ?? 'General',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
+                              trailing: Column(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      task["due_date"] != null
+                                          ? DateFormat("dd MMM yyyy").format(
+                                        DateTime.parse(task["due_date"]),
+                                      )
+                                          : "",
+                                      style: TextStyle(
+                                        color: Colors.grey,
+                                        fontSize: 12,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: CustomColors.shadow(context),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(provider.foundTasks[index]['priority']?.toString() ?? '',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),

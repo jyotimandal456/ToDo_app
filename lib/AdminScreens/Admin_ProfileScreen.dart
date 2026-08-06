@@ -34,7 +34,6 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
       body: Consumer<SupabaseProvider>(
         builder: (context, provider, child) {
           final user = provider.userData;
-
           return SingleChildScrollView(
             child: Column(
               children: [
